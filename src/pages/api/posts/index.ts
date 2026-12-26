@@ -16,6 +16,7 @@ export const prerender = false;
  * ---------------------
  * -----  `GET()`  -----
  * ---------------------
+ * `@async`
  * - Devuelve todos los posts del blog en formato json.
  */
 export const GET: APIRoute = async () => {
@@ -30,6 +31,7 @@ export const GET: APIRoute = async () => {
  * ---------------------------------
  * -----  `POST({ request })`  -----
  * ---------------------------------
+ * `@async`
  * - Simula la creación de un nuevo post (demo, sin persistencia).
  */
 export const POST: APIRoute = async ({ request }) => {

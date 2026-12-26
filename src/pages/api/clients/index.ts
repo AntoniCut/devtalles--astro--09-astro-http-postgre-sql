@@ -20,6 +20,7 @@ export const prerender = false;
  * ---------------------
  * -----  `GET()`  -----
  * ---------------------
+ * `@async`
  * - Devuelve todos los clientes en memoria.
  */
 export const GET: APIRoute = async () => {
@@ -34,6 +35,7 @@ export const GET: APIRoute = async () => {
  * ---------------------------------
  * -----  `POST({ request })`  -----
  * ---------------------------------
+ * `@async`
  * - Crea un nuevo cliente en memoria.
  */
 export const POST: APIRoute = async ({ request }) => {

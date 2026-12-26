@@ -153,9 +153,9 @@ export const parseClientPatchInput = (
 };
 
 /**
- * ---------------------------
+ * -----------------------------
  * -----  `listClients()`  -----
- * ---------------------------
+ * -----------------------------
  * - Devuelve todos los clientes en memoria.
  */
 export const listClients = (): Client[] => {
@@ -164,9 +164,9 @@ export const listClients = (): Client[] => {
 };
 
 /**
- * -------------------------------------
+ * -----------------------------------
  * -----  `createClient(input)`  -----
- * -------------------------------------
+ * -----------------------------------
  * - Crea un cliente en memoria y le asigna un id.
  */
 export const createClient = (input: ClientInput): Client => {
@@ -212,9 +212,9 @@ export const getClientById = (id: number): Client | Response => {
 };
 
 /**
- * ----------------------------------------------
+ * ----------------------------------------
  * -----  `replaceClient(id, input)`  -----
- * ----------------------------------------------
+ * ----------------------------------------
  * - Reemplaza por completo un cliente existente.
  */
 export const replaceClient = (
@@ -249,9 +249,9 @@ export const replaceClient = (
 };
 
 /**
- * --------------------------------------------
+ * --------------------------------------
  * -----  `patchClient(id, patch)`  -----
- * --------------------------------------------
+ * --------------------------------------
  * - Actualiza parcialmente un cliente existente.
  */
 export const patchClient = (
@@ -289,9 +289,9 @@ export const patchClient = (
 };
 
 /**
- * -----------------------------------
+ * --------------------------------
  * -----  `deleteClient(id)`  -----
- * -----------------------------------
+ * --------------------------------
  * - Elimina un cliente por id o devuelve un error 404.
  */
 export const deleteClient = (id: number): Client | Response => {

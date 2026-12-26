@@ -1,0 +1,46 @@
+# API de clients — CRUD en memoria hasta conectar PostgreSQL
+# Arrancar el server: pnpm dev
+# El listado empieza vacío: ejecutar primero "Crear cliente"
+
+@baseUrl = http://localhost:4321
+
+### Listar clientes
+GET {{baseUrl}}/api/clients
+
+### Crear cliente
+# @name createClient
+POST {{baseUrl}}/api/clients
+Content-Type: application/json
+
+{
+  "name": "Laura Martínez",
+  "age": 29,
+  "isActive": true
+}
+
+### Obtener cliente creado
+GET {{baseUrl}}/api/clients/{{createClient.response.body.id}}
+
+### Reemplazar cliente (PUT)
+PUT {{baseUrl}}/api/clients/{{createClient.response.body.id}}
+Content-Type: application/json
+
+{
+  "name": "Laura Martínez",
+  "age": 30,
+  "isActive": false
+}
+
+### Actualizar cliente parcial (PATCH)
+PATCH {{baseUrl}}/api/clients/{{createClient.response.body.id}}
+Content-Type: application/json
+
+{
+  "isActive": true
+}
+
+### Eliminar cliente
+DELETE {{baseUrl}}/api/clients/{{createClient.response.body.id}}
+
+### Listar clientes otra vez
+GET {{baseUrl}}/api/clients

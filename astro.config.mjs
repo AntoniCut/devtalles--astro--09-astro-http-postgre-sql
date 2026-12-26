@@ -4,7 +4,6 @@
     *  -----------------------------------------------------  *
  */
 
-
 // @ts-check
 
 import cloudflare from "@astrojs/cloudflare";
