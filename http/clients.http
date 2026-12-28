@@ -12,6 +12,8 @@
 @baseUrl = http://localhost:4321
 
 
+
+
 ###* Listar clientes
 GET {{baseUrl}}/api/clients
 
@@ -22,10 +24,13 @@ POST {{baseUrl}}/api/clients
 Content-Type: application/json
 
 {
-  "name": "Juan Martínez",
-  "age": 29,
+  "name": "PedroJuan Martínez",
+  "age": 54,
   "isActive": true
 }
+
+
+
 
 ###* Obtener cliente creado
 GET {{baseUrl}}/api/clients/{{createClient.response.body.id}}

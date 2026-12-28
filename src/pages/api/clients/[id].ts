@@ -14,7 +14,7 @@ import {
     patchClient,
     replaceClient,
 } from "@/src/pages/api/clients/_helpers";
-import { jsonResponse, parseJsonBody } from "@/src/helpers/http";
+import { errorResponse, jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
 /** - `modo ssr: el cliente se resuelve en el servidor en cada request` */
@@ -36,17 +36,24 @@ export const GET: APIRoute = async ({ params }) => {
         return clientId;
     }
 
-    /** - `obtener el cliente por id` */
-    const client = await getClientById(clientId);
+    //  -----  intentar obtener el cliente  -----
+    try {
+        /** - `obtener el cliente por id` */
+        const client = await getClientById(clientId);
 
-    //  -----  si el cliente no existe, devolver un error 404  -----
-    if (client instanceof Response) {
-        //  -----  devolver el error del cliente  -----
-        return client;
+        //  -----  si el cliente no existe, devolver un error 404  -----
+        if (client instanceof Response) {
+            //  -----  devolver el error del cliente  -----
+            return client;
+        }
+
+        //  -----  devolver el cliente  -----
+        return jsonResponse(client);
+    } catch {
+        //  -----  si la consulta falla, devolver error 500  -----
+        //  -----  responder que no se pudo obtener el cliente  -----
+        return errorResponse("Could not get client", 500);
     }
-
-    //  -----  devolver el cliente  -----
-    return jsonResponse(client);
 };
 
 /**
@@ -83,17 +90,24 @@ export const PUT: APIRoute = async ({ params, request }) => {
         return input;
     }
 
-    /** - `reemplazar el cliente` */
-    const updated = await replaceClient(clientId, input);
+    //  -----  intentar reemplazar el cliente  -----
+    try {
+        /** - `reemplazar el cliente` */
+        const updated = await replaceClient(clientId, input);
 
-    //  -----  si el cliente no existe, devolver un error 404  -----
-    if (updated instanceof Response) {
-        //  -----  devolver el error del cliente  -----
-        return updated;
+        //  -----  si el cliente no existe, devolver un error 404  -----
+        if (updated instanceof Response) {
+            //  -----  devolver el error del cliente  -----
+            return updated;
+        }
+
+        //  -----  devolver el cliente reemplazado  -----
+        return jsonResponse(updated);
+    } catch {
+        //  -----  si la actualización falla, devolver error 500  -----
+        //  -----  responder que no se pudo reemplazar el cliente  -----
+        return errorResponse("Could not replace client", 500);
     }
-
-    //  -----  devolver el cliente reemplazado  -----
-    return jsonResponse(updated);
 };
 
 /**
@@ -130,17 +144,24 @@ export const PATCH: APIRoute = async ({ params, request }) => {
         return patch;
     }
 
-    /** - `actualizar el cliente` */
-    const updated = await patchClient(clientId, patch);
+    //  -----  intentar actualizar el cliente  -----
+    try {
+        /** - `actualizar el cliente` */
+        const updated = await patchClient(clientId, patch);
 
-    //  -----  si el cliente no existe, devolver un error 404  -----
-    if (updated instanceof Response) {
-        //  -----  devolver el error del cliente  -----
-        return updated;
+        //  -----  si el cliente no existe, devolver un error 404  -----
+        if (updated instanceof Response) {
+            //  -----  devolver el error del cliente  -----
+            return updated;
+        }
+
+        //  -----  devolver el cliente actualizado  -----
+        return jsonResponse(updated);
+    } catch {
+        //  -----  si la actualización falla, devolver error 500  -----
+        //  -----  responder que no se pudo actualizar el cliente  -----
+        return errorResponse("Could not update client", 500);
     }
-
-    //  -----  devolver el cliente actualizado  -----
-    return jsonResponse(updated);
 };
 
 /**
@@ -159,19 +180,26 @@ export const DELETE: APIRoute = async ({ params }) => {
         return clientId;
     }
 
-    /** - `eliminar el cliente` */
-    const deleted = await deleteClient(clientId);
+    //  -----  intentar eliminar el cliente  -----
+    try {
+        /** - `eliminar el cliente` */
+        const deleted = await deleteClient(clientId);
 
-    //  -----  si el cliente no existe, devolver un error 404  -----
-    if (deleted instanceof Response) {
-        //  -----  devolver el error del cliente  -----
-        return deleted;
+        //  -----  si el cliente no existe, devolver un error 404  -----
+        if (deleted instanceof Response) {
+            //  -----  devolver el error del cliente  -----
+            return deleted;
+        }
+
+        //  -----  confirmar el borrado  -----
+        return jsonResponse({
+            method: "DELETE",
+            id: clientId,
+            message: `Client "${clientId}" deleted`,
+        });
+    } catch {
+        //  -----  si el borrado falla, devolver error 500  -----
+        //  -----  responder que no se pudo eliminar el cliente  -----
+        return errorResponse("Could not delete client", 500);
     }
-
-    //  -----  confirmar el borrado  -----
-    return jsonResponse({
-        method: "DELETE",
-        id: clientId,
-        message: `Client "${clientId}" deleted`,
-    });
 };
