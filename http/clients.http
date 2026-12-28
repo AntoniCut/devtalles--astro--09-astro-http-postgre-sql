@@ -26,8 +26,8 @@ PUT {{baseUrl}}/api/clients/{{createClient.response.body.id}}
 Content-Type: application/json
 
 {
-  "name": "Laura Martínez",
-  "age": 30,
+  "name": "Pedro Lopez",
+  "age": 45,
   "isActive": false
 }
 
