@@ -16,9 +16,8 @@ import { errorResponse } from "@/src/helpers/http";
  * `@async`
  * - Obtiene un post por slug o devuelve una respuesta de error.
  */
-export const getPostBySlug = async (
-    slug: string | undefined,
-): Promise<CollectionEntry<"blog"> | Response> => {
+export const getPostBySlug = async (slug: string | undefined): Promise<CollectionEntry<"blog"> | Response> => {
+
     //  -----  si el slug no es definido, devolver un error 400  -----
     if (slug === undefined) {
         //  -----  responder que el slug es obligatorio  -----

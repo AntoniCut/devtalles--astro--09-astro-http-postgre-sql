@@ -38,6 +38,7 @@ const likesBySlug = new Map<string, PostLikes>();
  * - Devuelve la fila de likes o la crea con cero.
  */
 const getOrCreatePostLikes = (slug: string): PostLikes => {
+
     /** - `fila actual del post` */
     const current = likesBySlug.get(slug);
 
@@ -66,6 +67,8 @@ const getOrCreatePostLikes = (slug: string): PostLikes => {
     return post;
 };
 
+
+
 /**
  * -----------------------------------------------
  * -----  `incrementPostLikes(slug, likes)`  -----
@@ -73,6 +76,7 @@ const getOrCreatePostLikes = (slug: string): PostLikes => {
  * - Suma likes en memoria y crea la fila si no existe.
  */
 const incrementPostLikes = (slug: string, likes: number): PostLikes => {
+
     /** - `fila sobre la que se suman los likes` */
     const post = getOrCreatePostLikes(slug);
 
@@ -82,6 +86,8 @@ const incrementPostLikes = (slug: string, likes: number): PostLikes => {
     return post;
 };
 
+
+
 /**
  * -------------------------------
  * -----  `GET({ params })`  -----
@@ -89,6 +95,7 @@ const incrementPostLikes = (slug: string, likes: number): PostLikes => {
  * - Lee los likes de un post por slug.
  */
 export const GET: APIRoute = async ({ params }) => {
+
     /** - `slug del post pedido en la url` */
     const postId = params.slug ?? "";
 
@@ -103,6 +110,8 @@ export const GET: APIRoute = async ({ params }) => {
     return jsonResponse(post);
 };
 
+
+
 /**
  * -----------------------------------------
  * -----  `POST({ params, request })`  -----
@@ -110,6 +119,7 @@ export const GET: APIRoute = async ({ params }) => {
  * - Crea la fila si no existe e incrementa los likes.
  */
 export const POST: APIRoute = async ({ params, request }) => {
+
     /** - `slug del post pedido en la url` */
     const postId = params.slug ?? "";
 
@@ -132,6 +142,8 @@ export const POST: APIRoute = async ({ params, request }) => {
     return jsonResponse({ ok: true });
 };
 
+
+
 /**
  * ----------------------------------------
  * -----  `PUT({ params, request })`  -----
@@ -139,6 +151,7 @@ export const POST: APIRoute = async ({ params, request }) => {
  * - Incrementa los likes. Lo usará el contador del post.
  */
 export const PUT: APIRoute = async ({ params, request }) => {
+
     /** - `slug del post pedido en la url` */
     const postId = params.slug ?? "";
 

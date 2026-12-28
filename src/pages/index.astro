@@ -147,6 +147,7 @@ const formattedDateTime = now.toLocaleString("es-ES", {
      * - Formatea fecha, hora, minutos y segundos en Europe/Madrid.
      */
     const formatDateTime = (date: Date): string => {
+
         //  -----  devolver la fecha y hora locales de Madrid  -----
         return date.toLocaleString("es-ES", {
             timeZone: "Europe/Madrid",
@@ -160,6 +161,8 @@ const formattedDateTime = now.toLocaleString("es-ES", {
         });
     };
 
+
+
     /**
      * ----------------------------
      * -----  `startClock()`  -----
@@ -167,6 +170,7 @@ const formattedDateTime = now.toLocaleString("es-ES", {
      * - Arranca el reloj en Home y lo detiene si el encabezado no está en la página.
      */
     const startClock = (): void => {
+
         //  -----  si ya había un intervalo, detenerlo  -----
         if (intervalId !== undefined) {
             //  -----  limpiar el intervalo anterior  -----
@@ -193,6 +197,7 @@ const formattedDateTime = now.toLocaleString("es-ES", {
          * - Escribe la fecha y hora actuales en el encabezado.
          */
         const updateDateTime = (): void => {
+
             //  -----  pintar la fecha y hora actuales  -----
             datetimeElement.textContent = formatDateTime(new Date());
         };

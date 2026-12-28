@@ -5,15 +5,7 @@
  */
 
 import type { APIRoute } from "astro";
-import {
-    deleteClient,
-    getClientById,
-    parseClientId,
-    parseClientInput,
-    parseClientPatchInput,
-    patchClient,
-    replaceClient,
-} from "@/src/pages/api/clients/_helpers";
+import { deleteClient, getClientById, parseClientId, parseClientInput, parseClientPatchInput, patchClient, replaceClient } from "@/src/pages/api/clients/_helpers";
 import { errorResponse, jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
@@ -27,6 +19,7 @@ export const prerender = false;
  * - Devuelve un cliente concreto por id.
  */
 export const GET: APIRoute = async ({ params }) => {
+
     /** - `uuid del cliente` */
     const clientId = parseClientId(params.id);
 
@@ -49,12 +42,16 @@ export const GET: APIRoute = async ({ params }) => {
 
         //  -----  devolver el cliente  -----
         return jsonResponse(client);
-    } catch {
+    }
+
+    catch {
         //  -----  si la consulta falla, devolver error 500  -----
         //  -----  responder que no se pudo obtener el cliente  -----
         return errorResponse("Could not get client", 500);
     }
 };
+
+
 
 /**
  * ----------------------------------------
@@ -63,6 +60,7 @@ export const GET: APIRoute = async ({ params }) => {
  * - Reemplaza por completo los datos de un cliente.
  */
 export const PUT: APIRoute = async ({ params, request }) => {
+
     /** - `parsear el id del cliente` */
     const clientId = parseClientId(params.id);
 
@@ -103,12 +101,17 @@ export const PUT: APIRoute = async ({ params, request }) => {
 
         //  -----  devolver el cliente reemplazado  -----
         return jsonResponse(updated);
-    } catch {
-        //  -----  si la actualización falla, devolver error 500  -----
+    }
+
+    //  -----  si la actualización falla, devolver error 500  -----
+    catch {
+        
         //  -----  responder que no se pudo reemplazar el cliente  -----
         return errorResponse("Could not replace client", 500);
     }
 };
+
+
 
 /**
  * ------------------------------------------
@@ -117,6 +120,7 @@ export const PUT: APIRoute = async ({ params, request }) => {
  * - Actualiza parcialmente los datos de un cliente.
  */
 export const PATCH: APIRoute = async ({ params, request }) => {
+
     /** - `parsear el id del cliente` */
     const clientId = parseClientId(params.id);
 
@@ -157,12 +161,17 @@ export const PATCH: APIRoute = async ({ params, request }) => {
 
         //  -----  devolver el cliente actualizado  -----
         return jsonResponse(updated);
-    } catch {
-        //  -----  si la actualización falla, devolver error 500  -----
+    }
+
+    //  -----  si la actualización falla, devolver error 500  -----
+    catch {
+        
         //  -----  responder que no se pudo actualizar el cliente  -----
         return errorResponse("Could not update client", 500);
     }
 };
+
+
 
 /**
  * ----------------------------------
@@ -171,6 +180,7 @@ export const PATCH: APIRoute = async ({ params, request }) => {
  * - Elimina un cliente por id.
  */
 export const DELETE: APIRoute = async ({ params }) => {
+
     /** - `parsear el id del cliente` */
     const clientId = parseClientId(params.id);
 
@@ -197,8 +207,11 @@ export const DELETE: APIRoute = async ({ params }) => {
             id: clientId,
             message: `Client "${clientId}" deleted`,
         });
-    } catch {
-        //  -----  si el borrado falla, devolver error 500  -----
+    }
+
+    //  -----  si el borrado falla, devolver error 500  -----
+    catch {
+        
         //  -----  responder que no se pudo eliminar el cliente  -----
         return errorResponse("Could not delete client", 500);
     }

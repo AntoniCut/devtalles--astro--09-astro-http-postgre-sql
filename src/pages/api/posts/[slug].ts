@@ -19,6 +19,7 @@ export const prerender = false;
  * - Devuelve un post concreto en formato json.
  */
 export const GET: APIRoute = async ({ params }) => {
+
     /** - `obtener el post por slug` */
     const post = await getPostBySlug(params.slug);
 
@@ -32,6 +33,8 @@ export const GET: APIRoute = async ({ params }) => {
     return jsonResponse(post);
 };
 
+
+
 /**
  * ----------------------------------------
  * -----  `PUT({ params, request })`  -----
@@ -39,6 +42,7 @@ export const GET: APIRoute = async ({ params }) => {
  * - Simula la actualización completa de un post (demo, sin persistencia).
  */
 export const PUT: APIRoute = async ({ params, request }) => {
+
     /** - `obtener el post por slug` */
     const post = await getPostBySlug(params.slug);
 
@@ -65,6 +69,8 @@ export const PUT: APIRoute = async ({ params, request }) => {
     });
 };
 
+
+
 /**
  * ------------------------------------------
  * -----  `PATCH({ params, request })`  -----
@@ -72,6 +78,7 @@ export const PUT: APIRoute = async ({ params, request }) => {
  * - Simula la actualización parcial de un post (demo, sin persistencia).
  */
 export const PATCH: APIRoute = async ({ params, request }) => {
+
     /** - `obtener el post por slug` */
     const post = await getPostBySlug(params.slug);
 
@@ -98,6 +105,8 @@ export const PATCH: APIRoute = async ({ params, request }) => {
     });
 };
 
+
+
 /**
  * ----------------------------------
  * -----  `DELETE({ params })`  -----
@@ -105,6 +114,7 @@ export const PATCH: APIRoute = async ({ params, request }) => {
  * - Simula la eliminación de un post (demo, sin persistencia).
  */
 export const DELETE: APIRoute = async ({ params }) => {
+
     /** - `obtener el post por slug` */
     const post = await getPostBySlug(params.slug);
 

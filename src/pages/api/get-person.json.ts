@@ -15,12 +15,14 @@ import type { Person } from "@/src/interfaces/types";
  * - Describe el endpoint GET utilizado para obtener una persona.
  */
 export const GET: APIRoute = async ({ params, request }) => {
+
     /** - `Obtiene los parámetros de la URL`. */
     const data: Person = {
         name: "John Doe",
         age: 30,
     };
 
+    //  -----  devolver la respuesta json  -----
     return new Response(JSON.stringify(data), {
         status: 400,
         headers: { "Content-Type": "application/json" },

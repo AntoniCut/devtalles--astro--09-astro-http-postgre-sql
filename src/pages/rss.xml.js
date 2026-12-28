@@ -21,6 +21,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "@/src/consts";
  * @return {Promise<Response>} - Response con el feed RSS.
  */
 export const GET = async (context) => {
+
     /** - `posts publicados en la colección blog` */
     const posts = await getCollection("blog");
 

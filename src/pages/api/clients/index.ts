@@ -5,11 +5,7 @@
  */
 
 import type { APIRoute } from "astro";
-import {
-    createClient,
-    listClients,
-    parseClientInput,
-} from "@/src/pages/api/clients/_helpers";
+import { createClient, listClients, parseClientInput } from "@/src/pages/api/clients/_helpers";
 import { errorResponse, jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
@@ -24,6 +20,7 @@ export const prerender = false;
  * - Devuelve todos los clientes de PostgreSQL.
  */
 export const GET: APIRoute = async () => {
+
     //  -----  intentar listar los clientes  -----
     try {
         /** - `clientes actuales` */
@@ -31,12 +28,17 @@ export const GET: APIRoute = async () => {
 
         //  -----  devolver los clientes  -----
         return jsonResponse(clients);
-    } catch {
-        //  -----  si la consulta falla, devolver error 500  -----
+    }
+
+    //  -----  si la consulta falla, devolver error 500  -----
+    catch {
+        
         //  -----  responder que no se pudieron listar los clientes  -----
         return errorResponse("Could not list clients", 500);
     }
 };
+
+
 
 /**
  * ---------------------------------
@@ -46,6 +48,7 @@ export const GET: APIRoute = async () => {
  * - Crea un nuevo cliente en PostgreSQL.
  */
 export const POST: APIRoute = async ({ request }) => {
+
     /** - `parsear el body de la request` */
     const body = await parseJsonBody(request);
 
@@ -71,8 +74,11 @@ export const POST: APIRoute = async ({ request }) => {
 
         //  -----  devolver el cliente creado  -----
         return jsonResponse(created, 201);
-    } catch {
-        //  -----  si la inserción falla, devolver error 500  -----
+    }
+
+    //  -----  si la inserción falla, devolver error 500  -----
+    catch {
+        
         //  -----  responder que no se pudo crear el cliente  -----
         return errorResponse("Could not create client", 500);
     }

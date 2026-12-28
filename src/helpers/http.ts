@@ -16,9 +16,12 @@ const JSON_HEADERS = {
  * - Comprueba si el valor es un objeto json plano.
  */
 const isJsonObject = (value: unknown): value is Record<string, unknown> => {
+
     //  -----  devolver si el valor es un objeto plano  -----
     return typeof value === "object" && value !== null && !Array.isArray(value);
 };
+
+
 
 /**
  * ------------------------------------------
@@ -27,12 +30,15 @@ const isJsonObject = (value: unknown): value is Record<string, unknown> => {
  * - Devuelve una respuesta json con el status indicado.
  */
 export const jsonResponse = (data: unknown, status = 200): Response => {
+
     //  -----  devolver la respuesta json  -----
     return new Response(JSON.stringify(data), {
         status,
         headers: JSON_HEADERS,
     });
 };
+
+
 
 /**
  * ----------------------------------------------
@@ -41,9 +47,12 @@ export const jsonResponse = (data: unknown, status = 200): Response => {
  * - Devuelve una respuesta json de error.
  */
 export const errorResponse = (message: string, status: number): Response => {
+
     //  -----  devolver el error json  -----
     return jsonResponse({ error: message }, status);
 };
+
+
 
 /**
  * --------------------------------------
@@ -52,9 +61,8 @@ export const errorResponse = (message: string, status: number): Response => {
  * `@async`
  * - Parsea el body json del request o devuelve un error 400.
  */
-export const parseJsonBody = async (
-    request: Request,
-): Promise<Record<string, unknown> | Response> => {
+export const parseJsonBody = async (request: Request): Promise<Record<string, unknown> | Response> => {
+
     //  -----  intentar parsear el body json  -----
     try {
         /** - `body del request` */
@@ -68,8 +76,11 @@ export const parseJsonBody = async (
 
         //  -----  devolver el body parseado  -----
         return body;
-    } catch {
-        //  -----  si el parseo falla, devolver error 400  -----
+    }
+
+    //  -----  si el parseo falla, devolver error 400  -----
+    catch {
+        
         //  -----  responder que el body no es válido  -----
         return errorResponse("Invalid JSON body", 400);
     }
