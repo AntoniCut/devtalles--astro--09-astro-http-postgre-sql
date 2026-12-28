@@ -103,9 +103,8 @@ export const PUT: APIRoute = async ({ params, request }) => {
         return jsonResponse(updated);
     }
 
-    //  -----  si la actualización falla, devolver error 500  -----
     catch {
-        
+        //  -----  si la actualización falla, devolver error 500  -----
         //  -----  responder que no se pudo reemplazar el cliente  -----
         return errorResponse("Could not replace client", 500);
     }
@@ -163,9 +162,8 @@ export const PATCH: APIRoute = async ({ params, request }) => {
         return jsonResponse(updated);
     }
 
-    //  -----  si la actualización falla, devolver error 500  -----
     catch {
-        
+        //  -----  si la actualización falla, devolver error 500  -----
         //  -----  responder que no se pudo actualizar el cliente  -----
         return errorResponse("Could not update client", 500);
     }
@@ -209,9 +207,8 @@ export const DELETE: APIRoute = async ({ params }) => {
         });
     }
 
-    //  -----  si el borrado falla, devolver error 500  -----
     catch {
-        
+        //  -----  si el borrado falla, devolver error 500  -----
         //  -----  responder que no se pudo eliminar el cliente  -----
         return errorResponse("Could not delete client", 500);
     }

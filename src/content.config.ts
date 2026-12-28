@@ -25,6 +25,5 @@ const blog = defineCollection({
         }),
 });
 
-
 /** - `colecciones de contenido` */
 export const collections = { blog };
