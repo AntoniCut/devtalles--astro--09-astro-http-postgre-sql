@@ -1,5 +1,5 @@
 {
-    "name": "devtalles-antonydev-astro-09-astro-http-postgre-sql",
+    "name": "devtalles-antonydev-astro-09-astro-http-postgresql-api",
     "kv_namespaces": [
         {
             "binding": "SESSION",

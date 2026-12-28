@@ -1,5 +1,5 @@
 {
-    "name": "09-astro-http-postgre-sql",
+    "name": "09-astro-http-postgresql-api",
     "type": "module",
     "version": "0.0.1",
     "engines": {

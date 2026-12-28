@@ -1,4 +1,4 @@
-# 09-astro-http-postgre-sql
+# 09-astro-http-postgresql-api
 
 Clon de [05-astro-http](../05-astro-http/) para la sección 18 del curso: API HTTP con Astro y PostgreSQL.
 
