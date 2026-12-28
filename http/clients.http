@@ -1,27 +1,37 @@
-# API de clients — CRUD contra PostgreSQL (Neon + Prisma)
-# Arrancar el server: pnpm dev
-# El id lo genera el servidor (UUID). Ejecutar primero "Crear cliente"
+#  *  --------------------------------------------------  *
+#  *  -----  clients.http  --  /http/clients.http  -----  *
+#  *  --------------------------------------------------  *
 
+
+#* API de clients — CRUD contra PostgreSQL (Neon + Prisma)
+#* Arrancar el server: pnpm dev
+#* El id lo genera el servidor (UUID). Ejecutar primero "Crear cliente"
+
+
+##* Variables de entorno
 @baseUrl = http://localhost:4321
 
-### Listar clientes
+
+###* Listar clientes
 GET {{baseUrl}}/api/clients
 
-### Crear cliente
+
+###* Crear cliente
 # @name createClient
 POST {{baseUrl}}/api/clients
 Content-Type: application/json
 
 {
-  "name": "Laura Martínez",
+  "name": "Juan Martínez",
   "age": 29,
   "isActive": true
 }
 
-### Obtener cliente creado
+###* Obtener cliente creado
 GET {{baseUrl}}/api/clients/{{createClient.response.body.id}}
 
-### Reemplazar cliente (PUT)
+
+###* Reemplazar cliente (PUT)
 PUT {{baseUrl}}/api/clients/{{createClient.response.body.id}}
 Content-Type: application/json
 
@@ -31,16 +41,18 @@ Content-Type: application/json
   "isActive": false
 }
 
-### Actualizar cliente parcial (PATCH)
+
+###* Actualizar cliente parcial (PATCH)
 PATCH {{baseUrl}}/api/clients/{{createClient.response.body.id}}
 Content-Type: application/json
 
 {
-  "isActive": true
+  "age": 30,
+  "isActive": false
 }
 
-### Eliminar cliente
+###* Eliminar cliente
 DELETE {{baseUrl}}/api/clients/{{createClient.response.body.id}}
 
-### Listar clientes otra vez
+###* Listar clientes otra vez
 GET {{baseUrl}}/api/clients

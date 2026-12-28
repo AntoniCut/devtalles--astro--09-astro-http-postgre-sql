@@ -4,6 +4,7 @@
     *  -----------------------------------------------------------------  *
  */
 
+import { v4 as UUID } from "uuid";
 import { prisma } from "@/src/db";
 import { errorResponse } from "@/src/helpers/http";
 import type {
@@ -195,7 +196,7 @@ export const createClient = async (input: ClientInput): Promise<Client> => {
     /** - `fila insertada en la tabla client` */
     const row = await prisma.client.create({
         data: {
-            id: crypto.randomUUID(),
+            id: UUID(),
             name: input.name,
             age: input.age,
             is_active: input.isActive,
