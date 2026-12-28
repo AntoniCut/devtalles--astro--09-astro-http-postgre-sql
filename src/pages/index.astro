@@ -107,7 +107,10 @@ const formattedDateTime = now.toLocaleString("es-ES", {
     </body>
 </html>
 
+
+
 <style>
+
     h1 {
         font-size: 2rem;
         font-weight: bold;
@@ -134,9 +137,13 @@ const formattedDateTime = now.toLocaleString("es-ES", {
         margin-right: auto;
         white-space: nowrap;
     }
+
 </style>
 
+
+
 <script>
+
     /** - `identificador del intervalo que actualiza el reloj` */
     let intervalId: number | undefined;
 
@@ -214,4 +221,5 @@ const formattedDateTime = now.toLocaleString("es-ES", {
 
     //  -----  rearrancar el reloj después de cada navegación con ClientRouter  -----
     document.addEventListener("astro:page-load", startClock);
+
 </script>

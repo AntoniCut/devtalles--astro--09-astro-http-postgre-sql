@@ -2369,6 +2369,99 @@ function fixTryCatchSpacing(content) {
 }
 
 /**
+ * ----------------------------------------------------------
+ * -----  `fixAstroStyleScriptSpacing(content)`  -----
+ * ----------------------------------------------------------
+ * Deja tres líneas en blanco encima de style y script, y un salto dentro de cada etiqueta.
+ * @param {string} content - Contenido del archivo Astro.
+ * @returns {string} - Contenido con el espaciado de style y script aplicado.
+ */
+function fixAstroStyleScriptSpacing(content) {
+    /** - `líneas del archivo` */
+    const lines = content.split("\n");
+
+    /** - `líneas ya normalizadas` */
+    const result = [];
+
+    /** - `índice de lectura` */
+    let index = 0;
+
+    //  -----  recorrer el archivo buscando bloques style y script  -----
+    while (index < lines.length) {
+        /** - `apertura de style o script en su propia línea` */
+        const openMatch = lines[index].match(
+            /^([ \t]*)<(style|script)(\s[^>]*)?>\s*$/i,
+        );
+
+        //  -----  copiar cualquier línea que no abra style ni script  -----
+        if (!openMatch) {
+            result.push(lines[index]);
+            index += 1;
+            continue;
+        }
+
+        //  -----  quitar los saltos previos para reponer exactamente tres  -----
+        while (result.length > 0 && result[result.length - 1].trim() === "") {
+            result.pop();
+        }
+
+        //  -----  dejar tres líneas en blanco encima de la etiqueta  -----
+        if (result.length > 0) {
+            result.push("");
+            result.push("");
+            result.push("");
+        }
+
+        //  -----  conservar la etiqueta de apertura  -----
+        result.push(lines[index]);
+        index += 1;
+
+        //  -----  omitir los saltos que ya hubiera justo después de abrir  -----
+        while (index < lines.length && lines[index].trim() === "") {
+            index += 1;
+        }
+
+        //  -----  dejar un salto de línea al abrir el bloque  -----
+        result.push("");
+
+        /** - `nombre de la etiqueta abierta` */
+        const tagName = openMatch[2];
+
+        /** - `cierre de la misma etiqueta en su propia línea` */
+        const closePattern = new RegExp(`^[ \\t]*</${tagName}>\\s*$`, "i");
+
+        /** - `cuerpo del bloque sin los saltos de los extremos` */
+        const body = [];
+
+        //  -----  copiar el cuerpo hasta la etiqueta de cierre  -----
+        while (index < lines.length && !closePattern.test(lines[index])) {
+            body.push(lines[index]);
+            index += 1;
+        }
+
+        //  -----  quitar los saltos finales del cuerpo  -----
+        while (body.length > 0 && body[body.length - 1].trim() === "") {
+            body.pop();
+        }
+
+        //  -----  reponer el cuerpo ya recortado  -----
+        result.push(...body);
+
+        //  -----  dejar un salto de línea antes de cerrar el bloque  -----
+        result.push("");
+
+        //  -----  conservar la etiqueta de cierre si existe  -----
+        if (index < lines.length) {
+            result.push(lines[index]);
+            index += 1;
+        }
+    }
+
+    //  -----  reconstruir el archivo  -----
+    return result.join("\n");
+}
+
+/**
  * Aplica el estilo del proyecto sobre el contenido ya formateado por Prettier.
  *
  * @param {string} content
@@ -2398,6 +2491,9 @@ function applyProjectStyle(content, filePath) {
             },
         );
         formatted = fixAstroScriptDeclarationSpacing(formatted);
+
+        //  -----  separar style y script con los saltos del componente  -----
+        formatted = fixAstroStyleScriptSpacing(formatted);
     }
     //  -----  separar funciones en js, mjs y ts  -----
     else {
