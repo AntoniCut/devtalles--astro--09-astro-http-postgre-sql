@@ -35,6 +35,7 @@ const { id, title, description, pubDate, updatedDate, heroImage } = Astro.props;
                 max-width: 100%;
                 margin: 0;
             }
+
             .hero-image {
                 width: 100%;
             }
@@ -71,14 +72,49 @@ const { id, title, description, pubDate, updatedDate, heroImage } = Astro.props;
                 width: 720px;
                 max-width: calc(100% - 2em);
                 margin: 0 auto;
-                padding: 1em 1em 0;
+                padding: 1.25em 1em 0.75em;
             }
             .back-link a {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4em;
+                padding: 0.4em 0.95em 0.4em 0.7em;
                 color: rgb(var(--gray-dark));
+                background: #fff;
+                border: 1px solid rgb(var(--gray-light));
+                border-radius: 999px;
                 text-decoration: none;
+                font-size: 0.9em;
+                line-height: 1.2;
+                transition:
+                    color 0.2s ease,
+                    border-color 0.2s ease,
+                    background-color 0.2s ease;
             }
             .back-link a:hover {
                 color: var(--accent);
+                border-color: var(--accent);
+                background: rgb(var(--gray-light));
+            }
+            .back-link a:focus-visible {
+                outline: 2px solid var(--accent);
+                outline-offset: 3px;
+            }
+            .back-link svg {
+                flex-shrink: 0;
+                transition: transform 0.2s ease;
+            }
+            .back-link a:hover svg {
+                transform: translateX(-2px);
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .back-link a,
+                .back-link svg {
+                    transition: none;
+                }
+                .back-link a:hover svg {
+                    transform: none;
+                }
             }
         </style>
     </head>
@@ -88,7 +124,24 @@ const { id, title, description, pubDate, updatedDate, heroImage } = Astro.props;
         <main>
             <article>
                 <nav class="back-link" aria-label="Volver al listado del blog">
-                    <a href={withBase("/blog")}>← Volver</a>
+                    <a href={withBase("/blog")}>
+                        <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            aria-hidden="true"
+                        >
+                            <path
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M10 3.5 5.5 8 10 12.5"
+                            ></path>
+                        </svg>
+                        Volver
+                    </a>
                 </nav>
                 <div class="hero-image">
                     {heroImage && (
