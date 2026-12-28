@@ -15,6 +15,21 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "@/src/consts";
 /** - `Deshabilita la prerenderización de la página`. */
 export const prerender = false;
 
+/** - `fecha y hora actuales de la petición` */
+const now = new Date();
+
+/** - `fecha, hora, minutos y segundos en Europe/Madrid` */
+const formattedDateTime = now.toLocaleString("es-ES", {
+    timeZone: "Europe/Madrid",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+});
+
 ---
 
 <!doctype html>
@@ -32,7 +47,7 @@ export const prerender = false;
                 Hello, Astronaut!
             </h1>
 
-            <h3>{new Date().getTime()}</h3>
+            <h3 id="current-datetime">{formattedDateTime}</h3>
 
             <p>
                 Welcome to the official <a href="https://astro.build/">Astro</a>{" "}
@@ -105,9 +120,93 @@ export const prerender = false;
     h3 {
         font-size: 1rem;
         font-weight: bold;
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum";
         color: #000;
         text-align: center;
+        display: block;
+        width: 20ch;
+        height: 1.2em;
+        line-height: 1.2;
         margin-top: 2rem;
         margin-bottom: 2rem;
+        margin-left: auto;
+        margin-right: auto;
+        white-space: nowrap;
     }
 </style>
+
+<script>
+    /** - `identificador del intervalo que actualiza el reloj` */
+    let intervalId: number | undefined;
+
+    /**
+     * ------------------------------------
+     * -----  `formatDateTime(date)`  -----
+     * ------------------------------------
+     * - Formatea fecha, hora, minutos y segundos en Europe/Madrid.
+     */
+    const formatDateTime = (date: Date): string => {
+        //  -----  devolver la fecha y hora locales de Madrid  -----
+        return date.toLocaleString("es-ES", {
+            timeZone: "Europe/Madrid",
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            hourCycle: "h23",
+        });
+    };
+
+    /**
+     * ----------------------------
+     * -----  `startClock()`  -----
+     * ----------------------------
+     * - Arranca el reloj en Home y lo detiene si el encabezado no está en la página.
+     */
+    const startClock = (): void => {
+        //  -----  si ya había un intervalo, detenerlo  -----
+        if (intervalId !== undefined) {
+            //  -----  limpiar el intervalo anterior  -----
+            clearInterval(intervalId);
+
+            //  -----  marcar que ya no hay intervalo activo  -----
+            intervalId = undefined;
+        }
+
+        /** - `encabezado donde se muestra la fecha y hora` */
+        const datetimeElement = document.getElementById(
+            "current-datetime",
+        ) as HTMLHeadingElement | null;
+
+        //  -----  si no estamos en Home, salir  -----
+        if (!datetimeElement)
+            //  -----  no arrancar el reloj fuera de Home  -----
+            return;
+
+        /**
+         * --------------------------------
+         * -----  `updateDateTime()`  -----
+         * --------------------------------
+         * - Escribe la fecha y hora actuales en el encabezado.
+         */
+        const updateDateTime = (): void => {
+            //  -----  pintar la fecha y hora actuales  -----
+            datetimeElement.textContent = formatDateTime(new Date());
+        };
+
+        //  -----  pintar la hora al arrancar el reloj  -----
+        updateDateTime();
+
+        //  -----  actualizar la hora cada segundo  -----
+        intervalId = window.setInterval(updateDateTime, 1000);
+    };
+
+    //  -----  arrancar el reloj en la carga inicial  -----
+    startClock();
+
+    //  -----  rearrancar el reloj después de cada navegación con ClientRouter  -----
+    document.addEventListener("astro:page-load", startClock);
+</script>
