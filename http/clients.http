@@ -1,6 +1,6 @@
-# API de clients — CRUD en memoria hasta conectar PostgreSQL
+# API de clients — CRUD contra PostgreSQL (Neon + Prisma)
 # Arrancar el server: pnpm dev
-# El listado empieza vacío: ejecutar primero "Crear cliente"
+# El id lo genera el servidor (UUID). Ejecutar primero "Crear cliente"
 
 @baseUrl = http://localhost:4321
 

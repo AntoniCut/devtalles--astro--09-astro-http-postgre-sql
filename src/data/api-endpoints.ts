@@ -152,7 +152,7 @@ export const CLIENTS_USE_CASES: ApiUseCase[] = [
     {
         title: "01 — Lectura (GET SSR)",
         description:
-            "Lectura de clientes en memoria. Requiere servidor en runtime.",
+            "Lectura de clientes en PostgreSQL. Requiere servidor en runtime.",
         endpoints: [
             {
                 method: "GET",
@@ -165,9 +165,9 @@ export const CLIENTS_USE_CASES: ApiUseCase[] = [
                 method: "GET",
                 path: "/api/clients/:id",
                 title: "Obtener cliente por id",
-                description: "Devuelve un cliente concreto por su id numérico.",
+                description:
+                    "Devuelve un cliente concreto por su id UUID. Creá uno con POST y usá el id de la respuesta.",
                 mode: "ssr",
-                relatedLinks: [{ label: "cliente 1", path: "/api/clients/1" }],
             },
         ],
     },
@@ -195,7 +195,7 @@ export const CLIENTS_USE_CASES: ApiUseCase[] = [
         endpoints: [
             {
                 method: "PUT",
-                path: "/api/clients/1",
+                path: "/api/clients/:id",
                 title: "Reemplazar cliente (PUT)",
                 description: "Actualiza todos los campos del cliente indicado.",
                 mode: "ssr",
@@ -207,7 +207,7 @@ export const CLIENTS_USE_CASES: ApiUseCase[] = [
             },
             {
                 method: "PATCH",
-                path: "/api/clients/1",
+                path: "/api/clients/:id",
                 title: "Actualizar cliente parcial (PATCH)",
                 description: "Actualiza solo los campos enviados en el body.",
                 mode: "ssr",
@@ -223,7 +223,7 @@ export const CLIENTS_USE_CASES: ApiUseCase[] = [
         endpoints: [
             {
                 method: "DELETE",
-                path: "/api/clients/1",
+                path: "/api/clients/:id",
                 title: "Eliminar cliente",
                 description: "No requiere body. El id va en la URL.",
                 mode: "ssr",
@@ -245,7 +245,7 @@ export const API_SECTIONS: ApiSection[] = [
         id: "clients",
         title: "Clients",
         description:
-            "CRUD de clientes. Todas las rutas requieren servidor en runtime. La persistencia en PostgreSQL llega en las clases siguientes.",
+            "CRUD de clientes en PostgreSQL. Todas las rutas requieren servidor en runtime. El id es un UUID generado al crear.",
         useCases: CLIENTS_USE_CASES,
     },
 ];

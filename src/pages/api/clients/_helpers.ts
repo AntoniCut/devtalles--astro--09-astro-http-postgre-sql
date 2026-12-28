@@ -4,6 +4,7 @@
     *  -----------------------------------------------------------------  *
  */
 
+import { prisma } from "@/src/db";
 import { errorResponse } from "@/src/pages/api/posts/_helpers";
 import type {
     Client,
@@ -12,36 +13,52 @@ import type {
 } from "@/src/interfaces/types";
 
 
-/** - `clientes en memoria hasta conectar PostgreSQL` */
-const clients: Client[] = [];
+/** - `formato uuid de un id de cliente` */
+const CLIENT_ID_PATTERN =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** - `siguiente id numérico disponible` */
-let nextClientId = 1;
+/**
+ * -----------------------------
+ * -----  `toClient(row)`  -----
+ * -----------------------------
+ * - Convierte una fila de Prisma al cliente de la api.
+ */
+const toClient = (row: {
+    id: string;
+    name: string;
+    age: number | null;
+    is_active: boolean;
+}): Client => {
+    //  -----  devolver el cliente con isActive en camelCase  -----
+    return {
+        id: row.id,
+        name: row.name,
+        age: row.age ?? 0,
+        isActive: row.is_active,
+    };
+};
 
 /**
  * ---------------------------------
  * -----  `parseClientId(id)`  -----
  * ---------------------------------
- * - Convierte el id de la url en número o devuelve un error 400.
+ * - Valida el uuid de la url o devuelve un error 400.
  */
-export const parseClientId = (id: string | undefined): number | Response => {
+export const parseClientId = (id: string | undefined): string | Response => {
     //  -----  si falta el id, devolver error 400  -----
     if (id === undefined) {
         //  -----  responder que el id es obligatorio  -----
         return errorResponse("Client id is required", 400);
     }
 
-    /** - `id numérico del cliente` */
-    const clientId = Number(id);
-
-    //  -----  si el id no es un entero positivo, devolver error 400  -----
-    if (!Number.isInteger(clientId) || clientId <= 0) {
+    //  -----  si el id no es un uuid, devolver error 400  -----
+    if (!CLIENT_ID_PATTERN.test(id)) {
         //  -----  responder que el id no es válido  -----
         return errorResponse("Invalid client id", 400);
     }
 
     //  -----  devolver el id del cliente  -----
-    return clientId;
+    return id;
 };
 
 /**
@@ -156,110 +173,75 @@ export const parseClientPatchInput = (
  * -----------------------------
  * -----  `listClients()`  -----
  * -----------------------------
- * - Devuelve todos los clientes en memoria.
+ * `@async`
+ * - Devuelve todos los clientes de PostgreSQL.
  */
-export const listClients = (): Client[] => {
-    //  -----  devolver la lista actual  -----
-    return clients;
+export const listClients = async (): Promise<Client[]> => {
+    /** - `filas de la tabla client` */
+    const rows = await prisma.client.findMany();
+
+    //  -----  devolver los clientes mapeados  -----
+    return rows.map(toClient);
 };
 
 /**
  * -----------------------------------
  * -----  `createClient(input)`  -----
  * -----------------------------------
- * - Crea un cliente en memoria y le asigna un id.
+ * `@async`
+ * - Crea un cliente en PostgreSQL y le asigna un uuid.
  */
-export const createClient = (input: ClientInput): Client => {
-    /**
-     * -------------------------
-     * -----  `client {}`  -----
-     * -------------------------
-     * - `cliente nuevo con id incremental`
-     */
-    const client: Client = {
-        id: nextClientId,
-        ...input,
-    };
-
-    //  -----  avanzar el siguiente id  -----
-    nextClientId += 1;
-
-    //  -----  guardar el cliente  -----
-    clients.push(client);
+export const createClient = async (input: ClientInput): Promise<Client> => {
+    /** - `fila insertada en la tabla client` */
+    const row = await prisma.client.create({
+        data: {
+            id: crypto.randomUUID(),
+            name: input.name,
+            age: input.age,
+            is_active: input.isActive,
+        },
+    });
 
     //  -----  devolver el cliente creado  -----
-    return client;
+    return toClient(row);
 };
 
 /**
  * ---------------------------------
  * -----  `getClientById(id)`  -----
  * ---------------------------------
+ * `@async`
  * - Obtiene un cliente por id o devuelve una respuesta de error.
  */
-export const getClientById = (id: number): Client | Response => {
-    /** - `cliente con ese id` */
-    const client = clients.find((item) => item.id === id);
+export const getClientById = async (id: string): Promise<Client | Response> => {
+    /** - `fila con ese id` */
+    const row = await prisma.client.findUnique({
+        where: { id },
+    });
 
     //  -----  si no existe, devolver error 404  -----
-    if (!client) {
+    if (!row) {
         //  -----  responder que el cliente no existe  -----
         return errorResponse(`Client "${id}" not found`, 404);
     }
 
     //  -----  devolver el cliente encontrado  -----
-    return client;
+    return toClient(row);
 };
 
 /**
  * ----------------------------------------
  * -----  `replaceClient(id, input)`  -----
  * ----------------------------------------
+ * `@async`
  * - Reemplaza por completo un cliente existente.
  */
-export const replaceClient = (
-    id: number,
+export const replaceClient = async (
+    id: string,
     input: ClientInput,
-): Client | Response => {
-    /** - `índice del cliente a reemplazar` */
-    const index = clients.findIndex((item) => item.id === id);
-
-    //  -----  si no existe, devolver error 404  -----
-    if (index === -1) {
-        //  -----  responder que el cliente no existe  -----
-        return errorResponse(`Client "${id}" not found`, 404);
-    }
-
-    /**
-     * -------------------------
-     * -----  `client {}`  -----
-     * -------------------------
-     * - `cliente reemplazado conservando el id`
-     */
-    const client: Client = {
-        id,
-        ...input,
-    };
-
-    //  -----  guardar el reemplazo  -----
-    clients[index] = client;
-
-    //  -----  devolver el cliente reemplazado  -----
-    return client;
-};
-
-/**
- * --------------------------------------
- * -----  `patchClient(id, patch)`  -----
- * --------------------------------------
- * - Actualiza parcialmente un cliente existente.
- */
-export const patchClient = (
-    id: number,
-    patch: ClientPatchInput,
-): Client | Response => {
+): Promise<Client | Response> => {
     /** - `cliente actual` */
-    const current = getClientById(id);
+    const current = await getClientById(id);
 
     //  -----  si no existe, devolver el error  -----
     if (current instanceof Response) {
@@ -267,46 +249,76 @@ export const patchClient = (
         return current;
     }
 
-    /**
-     * -------------------------
-     * -----  `client {}`  -----
-     * -------------------------
-     * - `cliente con los campos parcheados`
-     */
-    const client: Client = {
-        ...current,
-        ...patch,
-    };
+    /** - `fila reemplazada en la tabla client` */
+    const row = await prisma.client.update({
+        where: { id },
+        data: {
+            name: input.name,
+            age: input.age,
+            is_active: input.isActive,
+        },
+    });
 
-    /** - `índice del cliente a actualizar` */
-    const index = clients.findIndex((item) => item.id === id);
+    //  -----  devolver el cliente reemplazado  -----
+    return toClient(row);
+};
 
-    //  -----  guardar el cliente actualizado  -----
-    clients[index] = client;
+/**
+ * --------------------------------------
+ * -----  `patchClient(id, patch)`  -----
+ * --------------------------------------
+ * `@async`
+ * - Actualiza parcialmente un cliente existente.
+ */
+export const patchClient = async (
+    id: string,
+    patch: ClientPatchInput,
+): Promise<Client | Response> => {
+    /** - `cliente actual` */
+    const current = await getClientById(id);
+
+    //  -----  si no existe, devolver el error  -----
+    if (current instanceof Response) {
+        //  -----  devolver el error del cliente  -----
+        return current;
+    }
+
+    /** - `fila actualizada en la tabla client` */
+    const row = await prisma.client.update({
+        where: { id },
+        data: {
+            name: patch.name,
+            age: patch.age,
+            is_active: patch.isActive,
+        },
+    });
 
     //  -----  devolver el cliente actualizado  -----
-    return client;
+    return toClient(row);
 };
 
 /**
  * --------------------------------
  * -----  `deleteClient(id)`  -----
  * --------------------------------
+ * `@async`
  * - Elimina un cliente por id o devuelve un error 404.
  */
-export const deleteClient = (id: number): Client | Response => {
-    /** - `índice del cliente a eliminar` */
-    const index = clients.findIndex((item) => item.id === id);
+export const deleteClient = async (id: string): Promise<Client | Response> => {
+    /** - `cliente actual` */
+    const current = await getClientById(id);
 
-    //  -----  si no existe, devolver error 404  -----
-    if (index === -1) {
-        //  -----  responder que el cliente no existe  -----
-        return errorResponse(`Client "${id}" not found`, 404);
+    //  -----  si no existe, devolver el error  -----
+    if (current instanceof Response) {
+        //  -----  devolver el error del cliente  -----
+        return current;
     }
 
-    /** - `cliente eliminado` */
-    const [deleted] = clients.splice(index, 1);
+    //  -----  borrar la fila de la tabla client  -----
+    await prisma.client.delete({
+        where: { id },
+    });
 
     //  -----  devolver el cliente eliminado  -----
-    return deleted;
+    return current;
 };

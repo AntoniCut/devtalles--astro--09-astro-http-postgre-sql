@@ -23,7 +23,7 @@ export interface Person {
 
 /** - `cliente de la api` */
 export interface Client {
-    id: number;
+    id: string;
     name: string;
     age: number;
     isActive: boolean;

@@ -27,7 +27,7 @@ export const prerender = false;
  * - Devuelve un cliente concreto por id.
  */
 export const GET: APIRoute = async ({ params }) => {
-    /** - `id numérico del cliente` */
+    /** - `uuid del cliente` */
     const clientId = parseClientId(params.id);
 
     //  -----  si el id del cliente no es válido, devolver un error 400  -----
@@ -37,7 +37,7 @@ export const GET: APIRoute = async ({ params }) => {
     }
 
     /** - `obtener el cliente por id` */
-    const client = getClientById(clientId);
+    const client = await getClientById(clientId);
 
     //  -----  si el cliente no existe, devolver un error 404  -----
     if (client instanceof Response) {
@@ -84,7 +84,7 @@ export const PUT: APIRoute = async ({ params, request }) => {
     }
 
     /** - `reemplazar el cliente` */
-    const updated = replaceClient(clientId, input);
+    const updated = await replaceClient(clientId, input);
 
     //  -----  si el cliente no existe, devolver un error 404  -----
     if (updated instanceof Response) {
@@ -131,7 +131,7 @@ export const PATCH: APIRoute = async ({ params, request }) => {
     }
 
     /** - `actualizar el cliente` */
-    const updated = patchClient(clientId, patch);
+    const updated = await patchClient(clientId, patch);
 
     //  -----  si el cliente no existe, devolver un error 404  -----
     if (updated instanceof Response) {
@@ -160,7 +160,7 @@ export const DELETE: APIRoute = async ({ params }) => {
     }
 
     /** - `eliminar el cliente` */
-    const deleted = deleteClient(clientId);
+    const deleted = await deleteClient(clientId);
 
     //  -----  si el cliente no existe, devolver un error 404  -----
     if (deleted instanceof Response) {
