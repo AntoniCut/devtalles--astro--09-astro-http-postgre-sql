@@ -13,13 +13,17 @@
         "preview": "astro preview --open",
         "preview:stop": "astro preview stop",
         "astro": "astro",
-        "format": "prettier --write \"**/*.{js,ts,astro,mjs}\" && node scripts/post-prettier-style.mjs"
+        "format": "prettier --write \"**/*.{js,ts,astro,mjs}\" && node scripts/post-prettier-style.mjs",
+        "db:pull": "prisma db pull",
+        "db:generate": "prisma generate",
+        "postinstall": "prisma generate"
     },
     "dependencies": {
         "@astrojs/cloudflare": "^14.4.11",
         "@astrojs/mdx": "^8.2.1",
         "@astrojs/rss": "^4.0.20",
         "@astrojs/sitemap": "^3.7.8",
+        "@prisma/client": "5.22.0",
         "astro": "^7.5.3",
         "sharp": "^0.35.6",
         "wrangler": "^4.177.0"
@@ -28,6 +32,7 @@
         "@astrojs/check": "^0.9.12",
         "prettier": "^3.10.3",
         "prettier-plugin-astro": "^1.1.2",
+        "prisma": "5.22.0",
         "typescript": "5.9.3"
     }
 }

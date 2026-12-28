@@ -10,11 +10,11 @@ Material del curso:
 
 **Prerequisito:** [Neon](./01-neon-postgresql-nube.md) y [TablePlus](./02-tableplus.md) — base `astro-http-db` con tabla `client`.
 
-Esta guía documenta el flujo de la clase. En el repo, Prisma **todavía no está instalado**.
+Esta guía documenta el flujo de la clase. En el repo, Prisma **5.22.0** ya está instalado (`prisma` + `@prisma/client`), con `prisma/schema.prisma`, `.env` local y el singleton en `src/db/index.ts`.
 
 ## Ruta rápida
 
-1. En la raíz: `npx prisma init` (el curso usa `npx` para no instalar el CLI como dependencia fija). Con **pnpm**: `pnpm dlx prisma init`.
+1. En la raíz: `npx prisma init` (el curso usa `npx` para no instalar el CLI como dependencia fija). Con **pnpm**: `pnpm exec prisma init --datasource-provider postgresql`. En Node 24, Prisma 5.22.0 falla en `init` (`isError is not a function`); usá Node 22 LTS para ese comando. `prisma -v`, `db pull` y `generate` sí corren en Node 24.
 2. En `prisma/schema.prisma`: `provider = "postgresql"` y `url = env("DATABASE_URL")`.
 3. En `.env`, pegá la cadena de **tu** Neon (`astro-http-db`). El `prisma init` deja un ejemplo; tiene que ser Postgres, no SQLite.
 4. Copiá `.env` → `.env.template` (o el nombre que uses) **sin** la cadena real, para que el archivo sí pueda ir a git.
@@ -38,7 +38,7 @@ Sin `generate`, el cliente no coincide con el schema. El curso prefiere cambiar 
 
 ## `schema.prisma` (forma esperada)
 
-Tras `db pull`, el modelo refleja `client`. Los nombres exactos dependen de las columnas reales; esta es la forma típica del curso:
+Tras `db pull` en este repo, el modelo quedó así (introspección real de `astro-http-db`; `id` no trajo default de base, y `name` tiene default `"DEFAULT"`):
 
 ```prisma
 generator client {
@@ -51,9 +51,9 @@ datasource db {
 }
 
 model client {
-  id        String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name      String  @db.VarChar
-  age       Int?
+  id        String  @id @db.Uuid
+  name      String  @default("DEFAULT") @db.VarChar
+  age       Int?    @default(0)
   is_active Boolean @default(true)
 }
 ```
