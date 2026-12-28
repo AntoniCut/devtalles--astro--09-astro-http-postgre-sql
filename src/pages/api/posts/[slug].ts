@@ -5,11 +5,8 @@
  */
 
 import type { APIRoute } from "astro";
-import {
-    getPostBySlug,
-    jsonResponse,
-    parseJsonBody,
-} from "@/src/pages/api/posts/_helpers";
+import { getPostBySlug } from "@/src/pages/api/posts/_helpers";
+import { jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
 /** - `modo ssr: el post se resuelve en el servidor en cada request` */

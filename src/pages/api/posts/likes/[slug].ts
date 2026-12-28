@@ -5,7 +5,7 @@
  */
 
 import type { APIRoute } from "astro";
-import { jsonResponse, parseJsonBody } from "@/src/pages/api/posts/_helpers";
+import { jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
 /** - `modo ssr: los likes se leen y escriben en memoria en cada request` */

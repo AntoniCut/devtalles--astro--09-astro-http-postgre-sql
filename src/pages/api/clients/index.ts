@@ -10,11 +10,7 @@ import {
     listClients,
     parseClientInput,
 } from "@/src/pages/api/clients/_helpers";
-import {
-    errorResponse,
-    jsonResponse,
-    parseJsonBody,
-} from "@/src/pages/api/posts/_helpers";
+import { errorResponse, jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
 /** - `modo ssr: la colección se ejecuta en el servidor en cada request` */

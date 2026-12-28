@@ -14,7 +14,7 @@ import {
     patchClient,
     replaceClient,
 } from "@/src/pages/api/clients/_helpers";
-import { jsonResponse, parseJsonBody } from "@/src/pages/api/posts/_helpers";
+import { jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
 /** - `modo ssr: el cliente se resuelve en el servidor en cada request` */

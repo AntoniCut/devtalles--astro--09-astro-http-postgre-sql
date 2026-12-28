@@ -5,7 +5,7 @@
  */
 
 import { prisma } from "@/src/db";
-import { errorResponse } from "@/src/pages/api/posts/_helpers";
+import { errorResponse } from "@/src/helpers/http";
 import type {
     Client,
     ClientInput,

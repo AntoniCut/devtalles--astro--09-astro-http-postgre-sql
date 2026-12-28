@@ -6,7 +6,7 @@
 
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { jsonResponse, parseJsonBody } from "@/src/pages/api/posts/_helpers";
+import { jsonResponse, parseJsonBody } from "@/src/helpers/http";
 
 
 /** - `modo ssr: el listado y el alta se ejecutan en el servidor en cada request` */
