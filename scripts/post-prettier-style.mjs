@@ -9,7 +9,7 @@ import { extname, join } from "node:path";
 
 
 const ROOT = process.cwd();
-const EXTENSIONS = new Set([".js", ".ts", ".astro", ".mjs"]);
+const EXTENSIONS = new Set([".js", ".ts", ".astro", ".mjs", ".vue"]);
 const IGNORED_DIRS = new Set(["node_modules", "dist", ".astro"]);
 
 /**
@@ -2369,12 +2369,84 @@ function fixTryCatchSpacing(content) {
 }
 
 /**
+ * ------------------------------------------------
+ * -----  `liftCatchComments(content)`  -----
+ * ------------------------------------------------
+ * Sube el primer comentario del catch para que quede encima de esa cláusula.
+ * Prettier mete ese comentario dentro del bloque; el estilo del proyecto lo deja arriba.
+ * @param {string} content - Contenido del archivo.
+ * @returns {string} - Contenido con el comentario del catch encima de la cláusula.
+ */
+function liftCatchComments(content) {
+    /** @type {string[]} - `líneas del archivo` */
+    const lines = content.split("\n");
+
+    /** @type {string[]} - `líneas reescritas` */
+    const rewritten = [];
+
+    //  -----  recorrer cada línea buscando un catch  -----
+    for (let index = 0; index < lines.length; index += 1) {
+        /** @type {string} - `línea actual` */
+        const line = lines[index];
+
+        /** @type {RegExpMatchArray | null} - `catch con su sangría` */
+        const catchMatch = line.match(/^(\s*)catch\b/);
+
+        //  -----  si no es un catch, copiar la línea  -----
+        if (!catchMatch) {
+            //  -----  conservar la línea original  -----
+            rewritten.push(line);
+            continue;
+        }
+
+        /** @type {string} - `sangría del catch` */
+        const indent = catchMatch[1];
+
+        /** @type {string} - `línea siguiente al catch` */
+        const nextLine = lines[index + 1] ?? "";
+
+        /** @type {RegExpMatchArray | null} - `primer comentario dentro del catch` */
+        const commentMatch = nextLine.match(/^\s*(\/\/\s+-----.*-----)\s*$/);
+
+        /** @type {string} - `última línea no vacía ya reescrita` */
+        const previousLine =
+            [...rewritten].reverse().find((entry) => entry.trim() !== "") ?? "";
+
+        //  -----  si el catch ya tiene un comentario encima, no mover otro  -----
+        if (previousLine.trim().startsWith("//")) {
+            //  -----  conservar el catch  -----
+            rewritten.push(line);
+            continue;
+        }
+
+        //  -----  si el catch no abre con un comentario de estilo, dejarlo igual  -----
+        if (!commentMatch) {
+            //  -----  conservar el catch sin comentario inicial  -----
+            rewritten.push(line);
+            continue;
+        }
+
+        //  -----  poner el comentario encima del catch  -----
+        rewritten.push(`${indent}${commentMatch[1]}`);
+
+        //  -----  conservar la cláusula catch  -----
+        rewritten.push(line);
+
+        //  -----  saltar el comentario que ya se subió  -----
+        index += 1;
+    }
+
+    //  -----  devolver el contenido con los comentarios del catch arriba  -----
+    return rewritten.join("\n");
+}
+
+/**
  * ----------------------------------------------------------
  * -----  `fixAstroStyleScriptSpacing(content)`  -----
  * ----------------------------------------------------------
- * Deja tres líneas en blanco encima de style y script, y un salto dentro de cada etiqueta.
- * @param {string} content - Contenido del archivo Astro.
- * @returns {string} - Contenido con el espaciado de style y script aplicado.
+ * Deja tres líneas en blanco encima de template, style y script, y un salto dentro de cada etiqueta.
+ * @param {string} content - Contenido del archivo Astro o Vue.
+ * @returns {string} - Contenido con el espaciado de template, style y script aplicado.
  */
 function fixAstroStyleScriptSpacing(content) {
     /** - `líneas del archivo` */
@@ -2386,14 +2458,14 @@ function fixAstroStyleScriptSpacing(content) {
     /** - `índice de lectura` */
     let index = 0;
 
-    //  -----  recorrer el archivo buscando bloques style y script  -----
+    //  -----  recorrer el archivo buscando bloques template, style y script  -----
     while (index < lines.length) {
-        /** - `apertura de style o script en su propia línea` */
+        /** - `apertura de template, style o script en su propia línea` */
         const openMatch = lines[index].match(
-            /^([ \t]*)<(style|script)(\s[^>]*)?>\s*$/i,
+            /^([ \t]*)<(template|style|script)(\s[^>]*)?>\s*$/i,
         );
 
-        //  -----  copiar cualquier línea que no abra style ni script  -----
+        //  -----  copiar cualquier línea que no abra template, style ni script  -----
         if (!openMatch) {
             result.push(lines[index]);
             index += 1;
@@ -2462,6 +2534,22 @@ function fixAstroStyleScriptSpacing(content) {
 }
 
 /**
+ * -------------------------------------------------------------
+ * -----  `fixLeadingBlankInDefineAction(source)`  -----
+ * -------------------------------------------------------------
+ * Deja un salto de línea después de la llave que abre cada defineAction.
+ * @param {string} source - Contenido del archivo.
+ * @returns {string} - Contenido con el salto inicial de cada defineAction.
+ */
+function fixLeadingBlankInDefineAction(source) {
+    //  -----  insertar el salto solo si todavía falta  -----
+    return source.replace(
+        /(\bdefineAction\s*\(\s*\{)([ \t]*\n)(?![ \t]*\n)/g,
+        "$1$2\n",
+    );
+}
+
+/**
  * Aplica el estilo del proyecto sobre el contenido ya formateado por Prettier.
  *
  * @param {string} content
@@ -2495,6 +2583,14 @@ function applyProjectStyle(content, filePath) {
         //  -----  separar style y script con los saltos del componente  -----
         formatted = fixAstroStyleScriptSpacing(formatted);
     }
+    //  -----  aplicar a Vue las mismas reglas de script y bloques que a Astro  -----
+    else if (filePath.endsWith(".vue")) {
+        //  -----  separar funciones dentro de las etiquetas script  -----
+        formatted = fixAstroScriptDeclarationSpacing(formatted);
+
+        //  -----  separar template, style y script con los saltos del componente  -----
+        formatted = fixAstroStyleScriptSpacing(formatted);
+    }
     //  -----  separar funciones en js, mjs y ts  -----
     else {
         formatted = fixLeadingBlankInFunctions(
@@ -2504,6 +2600,14 @@ function applyProjectStyle(content, filePath) {
 
     //  -----  separar el catch y dejar el salto después del cierre del try  -----
     formatted = fixTryCatchSpacing(formatted);
+
+    //  -----  dejar el comentario del catch encima de la cláusula  -----
+    formatted = liftCatchComments(formatted);
+
+    //  -----  en los Server Actions, separar defineAction de su primera propiedad  -----
+    if (filePath.endsWith(".action.ts") || filePath.endsWith(".actions.ts")) {
+        formatted = fixLeadingBlankInDefineAction(formatted);
+    }
 
     return formatted;
 }
