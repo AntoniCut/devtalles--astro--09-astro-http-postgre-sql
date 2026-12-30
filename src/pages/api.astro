@@ -34,8 +34,8 @@ try {
     blogPosts = await getCollection("blog");
 }
 
+//  -----  si la colección falla, dejar la lista vacía  -----
 catch {
-    //  -----  si la colección falla, dejar la lista vacía  -----
     //  -----  la documentación conserva los enlaces de respaldo  -----
     blogPosts = [];
 }
