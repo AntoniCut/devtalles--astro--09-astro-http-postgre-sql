@@ -6,12 +6,17 @@
     *  -------------------------------------------------  *
  */
 
+import { getCollection } from "astro:content";
 import BaseHead from "@/src/components/BaseHead.astro";
 import Footer from "@/src/components/Footer.astro";
 import Header from "@/src/components/Header.astro";
 import { API_SECTIONS } from "@/src/data/api-endpoints";
 import { SITE_TITLE } from "@/src/consts";
+import type { ApiSection } from "@/src/interfaces/types";
 
+
+/** - `modo ssr: los slugs de posts se leen en cada request` */
+export const prerender = false;
 
 /** - `título de la página de documentación api` */
 const pageTitle = `API — ${SITE_TITLE}`;
@@ -19,6 +24,94 @@ const pageTitle = `API — ${SITE_TITLE}`;
 /** - `descripción de la página de documentación api` */
 const pageDescription =
     "Documentación de los endpoints HTTP del proyecto: posts, likes y clients.";
+
+/** - `posts del blog para armar los enlaces de lectura y likes` */
+let blogPosts: { id: string }[] = [];
+
+//  -----  intentar leer la colección del blog  -----
+try {
+    //  -----  guardar los posts actuales  -----
+    blogPosts = await getCollection("blog");
+}
+
+catch {
+    //  -----  si la colección falla, dejar la lista vacía  -----
+    //  -----  la documentación conserva los enlaces de respaldo  -----
+    blogPosts = [];
+}
+
+/**
+ * --------------------------------------------------
+ * -----  `withLivePostLinks(sections, posts)`  -----
+ * --------------------------------------------------
+ * - Completa los enlaces de posts y likes con todos los slugs del blog.
+ */
+const withLivePostLinks = (sections: ApiSection[], posts: { id: string }[]): ApiSection[] => {
+
+    //  -----  si no hay posts, devolver la documentación original  -----
+    if (posts.length === 0)
+        //  -----  conservar los enlaces de respaldo  -----
+        return sections;
+
+    //  -----  reescribir solo la sección de posts  -----
+    return sections.map((section) => {
+
+        //  -----  si no es la sección de posts, dejarla igual  -----
+        if (section.id !== "posts")
+            //  -----  devolver la sección sin cambios  -----
+            return section;
+
+        //  -----  reescribir los casos de uso de posts  -----
+        return {
+            ...section,
+            useCases: section.useCases.map((useCase) => {
+
+                //  -----  reescribir cada endpoint del caso de uso  -----
+                return {
+                    ...useCase,
+                    endpoints: useCase.endpoints.map((endpoint) => {
+
+                        //  -----  el get por slug lista todos los posts  -----
+                        if (
+                            endpoint.method === "GET" &&
+                            endpoint.path === "/api/posts/:slug"
+                        ) {
+                            //  -----  devolver un enlace de lectura por post  -----
+                            return {
+                                ...endpoint,
+                                relatedLinks: posts.map((post) => ({
+                                    label: post.id,
+                                    path: `/api/posts/${post.id}`,
+                                })),
+                            };
+                        }
+
+                        //  -----  el get de likes lista todos los posts  -----
+                        if (
+                            endpoint.method === "GET" &&
+                            endpoint.path === "/api/posts/likes/:slug"
+                        ) {
+                            //  -----  devolver un enlace de likes por post  -----
+                            return {
+                                ...endpoint,
+                                relatedLinks: posts.map((post) => ({
+                                    label: post.id,
+                                    path: `/api/posts/likes/${post.id}`,
+                                })),
+                            };
+                        }
+
+                        //  -----  devolver el endpoint original  -----
+                        return endpoint;
+                    }),
+                };
+            }),
+        };
+    });
+};
+
+/** - `secciones de la api con enlaces de todos los posts` */
+const apiSections = withLivePostLinks(API_SECTIONS, blogPosts);
 
 ---
 
@@ -45,7 +138,7 @@ const pageDescription =
                 <a href="#clients">Clients</a>
             </nav>
 
-            {API_SECTIONS.map((section) => (
+            {apiSections.map((section) => (
                 <section id={section.id} class="api-section">
                     <header class="section-header">
                         <h2>{section.title}</h2>
