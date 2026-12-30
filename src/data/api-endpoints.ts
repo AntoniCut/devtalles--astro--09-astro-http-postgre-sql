@@ -108,7 +108,7 @@ export const POSTS_USE_CASES: ApiUseCase[] = [
     {
         title: "05 — Likes (GET / POST / PUT SSR)",
         description:
-            "Likes en memoria hasta conectar PostgreSQL. Requiere runtime. Lo usa el LikeCounter del blog.",
+            "Likes persistidos en PostgreSQL. Requiere runtime. Lo usa el LikeCounter del blog.",
         endpoints: [
             {
                 method: "GET",
