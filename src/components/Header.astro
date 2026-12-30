@@ -273,7 +273,19 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
         .menu-toggle {
             display: none;
         }
+        /* - `centrar Home/Blog/API/About en desktop, como el proyecto hermano` */
+        nav {
+            position: relative;
+            justify-content: flex-start;
+        }
+        .internal-links {
+            position: absolute;
+            left: 50%;
+            flex-direction: row;
+            transform: translateX(-50%);
+        }
         .social-links {
+            order: 2;
             margin-left: auto;
         }
         .header-tools {
@@ -283,9 +295,6 @@ const faviconSrc = `${withBase("/favicon.png")}?v=${FAVICON_VERSION}`;
         .menu,
         .menu.is-open {
             display: contents;
-        }
-        .internal-links {
-            flex-direction: row;
         }
         .social-links {
             gap: 0;
