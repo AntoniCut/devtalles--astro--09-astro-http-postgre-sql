@@ -1,4 +1,4 @@
-// Esquema sincronizado con la tabla client en Neon (clase 18-06).
+// Esquema sincronizado con las tablas client y post en Neon.
 // Tras cambios en la base: pnpm db:pull y pnpm db:generate
 
 generator client {
@@ -16,4 +16,10 @@ model client {
     name      String  @default("DEFAULT") @db.VarChar
     age       Int?    @default(0)
     is_active Boolean @default(true)
+}
+
+model post {
+    id    String @id @db.VarChar
+    title String @db.VarChar
+    likes Int    @default(0)
 }

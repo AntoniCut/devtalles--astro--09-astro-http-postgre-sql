@@ -7,6 +7,7 @@
  */
 
 import { getEntry, render } from "astro:content";
+import LikeCounter from "@/src/components/likes/LikeCounter.vue";
 import BlogPost from "@/src/layouts/BlogPost.astro";
 
 
@@ -16,21 +17,42 @@ export const prerender = false;
 /** - `slug del post desde la URL` */
 const { slug } = Astro.params;
 
+//  -----  si no hay slug, redirigir a 404  -----
 if (slug === undefined) {
+    //  -----  redirigir a la página 404  -----
     return Astro.redirect("/404");
 }
 
 /** - `post solicitado en la colección blog` */
 const post = await getEntry("blog", slug);
 
+//  -----  si el post no existe, redirigir a 404  -----
 if (post === undefined) {
+    //  -----  redirigir a la página 404  -----
     return Astro.redirect("/404");
 }
 
+/** - `contenido renderizado del post` */
 const { Content } = await render(post);
 
 ---
 
 <BlogPost {...post.data} id={post.id}>
+    <div class="like-counter-mount">
+        <LikeCounter client:only="vue" postId={post.id} />
+    </div>
+
     <Content />
 </BlogPost>
+
+
+
+<style>
+
+    .like-counter-mount {
+        /* Reserva altura antes de que monte Vue (client:only) y al mostrar Loading */
+        min-height: 5.75rem;
+        margin-bottom: 1rem;
+    }
+
+</style>

@@ -9,10 +9,14 @@
 import cloudflare from "@astrojs/cloudflare";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import { defineConfig, fontProviders } from "astro/config";
+import vue from "@astrojs/vue";
+import { defineConfig, envField, fontProviders } from "astro/config";
 
 
+/** - `url pública del sitio; en Cloudflare se pasa SITE al build` */
 const site = process.env.SITE ?? "https://example.com";
+
+/** - `base path del sitio` */
 const base = process.env.BASE ?? "/";
 
 /**
@@ -24,11 +28,24 @@ const base = process.env.BASE ?? "/";
 export default defineConfig({
     site,
     base,
-    integrations: [mdx(), sitemap()],
+    integrations: [mdx(), sitemap(), vue()],
 
     //output: "server",
 
-    adapter: cloudflare(),
+    adapter: cloudflare({
+        /** Evita conflicto @astrojs/vue resolve.external vs validación del plugin de Cloudflare en prerender. */
+        prerenderEnvironment: "node",
+    }),
+
+    //  -----  DATABASE_URL es secreto de servidor: no se inlinea en el bundle  -----
+    env: {
+        schema: {
+            DATABASE_URL: envField.string({
+                context: "server",
+                access: "secret",
+            }),
+        },
+    },
 
     fonts: [
         {
