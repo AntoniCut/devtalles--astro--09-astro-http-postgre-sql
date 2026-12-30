@@ -106,9 +106,9 @@ export const POSTS_USE_CASES: ApiUseCase[] = [
         ],
     },
     {
-        title: "05 — Likes (GET / POST SSR)",
+        title: "05 — Likes (GET / POST / PUT SSR)",
         description:
-            "Likes en memoria hasta conectar PostgreSQL. Requiere runtime.",
+            "Likes en memoria hasta conectar PostgreSQL. Requiere runtime. Lo usa el LikeCounter del blog.",
         endpoints: [
             {
                 method: "GET",
@@ -146,6 +146,17 @@ export const POSTS_USE_CASES: ApiUseCase[] = [
                 title: "Incrementar likes",
                 description:
                     "Si el slug no existe, crea la fila e incrementa likes.",
+                mode: "ssr",
+                bodyExample: `{
+  "likes": 1
+}`,
+            },
+            {
+                method: "PUT",
+                path: "/api/posts/likes/:slug",
+                title: "Incrementar likes (PUT)",
+                description:
+                    "Lo usa el LikeCounter. Si el slug no existe, crea la fila e incrementa likes.",
                 mode: "ssr",
                 bodyExample: `{
   "likes": 1
